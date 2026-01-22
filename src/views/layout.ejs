@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <link rel="stylesheet" href="/public/styles.css">
+  <title><%= title || "Cleaning System" %></title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">Cleaning System</div>
+      <% if (user) { %>
+        <div class="topbar-right">
+          <span class="muted"><%= user.email %> (<%= user.role %>)</span>
+          <form method="POST" action="/logout" style="display:inline;">
+            <button class="btn btn-ghost" type="submit">Logout</button>
+          </form>
+        </div>
+      <% } %>
+    </div>
+  </header>
+
+  <main class="container">
+    <%- body %>
+  </main>
+</body>
+</html>

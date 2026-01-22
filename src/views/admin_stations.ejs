@@ -1,0 +1,78 @@
+<%
+  function esc(s) {
+    return String(s ?? '')
+      .replaceAll('&','&amp;')
+      .replaceAll('<','&lt;')
+      .replaceAll('>','&gt;')
+      .replaceAll('"','&quot;')
+      .replaceAll("'","&#39;");
+  }
+
+  let stationsList = '';
+  (stations || []).forEach(s => {
+    stationsList += `
+      <div class="row">
+        <div>
+          <strong>${esc(s.name)}</strong><br/>
+          <span class="muted">${esc(s.company?.name)} — owner: ${esc(s.ownerEmail)}</span>
+        </div>
+      </div>
+    `;
+  });
+
+  let userOptions = '';
+  (users || []).forEach(u => {
+    userOptions += `<option value="${u.id}">${esc(u.email)}</option>`;
+  });
+
+  let stationOptions = '';
+  (stations || []).forEach(s => {
+    stationOptions += `<option value="${s.id}">${esc(s.name)}</option>`;
+  });
+
+  const body = `
+    <div class="grid">
+      <div class="card">
+        <h1>Stations</h1>
+
+        <form method="POST" action="/admin/stations" class="form">
+          <label>Firma (oprettes automatisk hvis nyt)</label>
+          <input name="companyName" required />
+          <label>Station navn</label>
+          <input name="stationName" required />
+          <label>Ejer email</label>
+          <input name="ownerEmail" type="email" required />
+          <button class="btn" type="submit">Opret station</button>
+        </form>
+
+        <hr/>
+
+        ${stationsList}
+
+        <div style="margin-top:12px;">
+          <a class="btn btn-ghost" href="/admin">Tilbage</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Assign worker → station</h2>
+        <form method="POST" action="/admin/assign" class="form">
+          <label>Worker</label>
+          <select name="userId">
+            ${userOptions}
+          </select>
+
+          <label>Station</label>
+          <select name="stationId">
+            ${stationOptions}
+          </select>
+
+          <button class="btn" type="submit">Assign</button>
+        </form>
+        <p class="muted">Dette opfylder “knytte brugere til stationer”.</p>
+      </div>
+    </div>
+  `;
+%>
+
+<%- include('layout', { title: 'Admin - Stations', user, body }) %>

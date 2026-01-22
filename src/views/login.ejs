@@ -1,0 +1,18 @@
+<%
+  const body = `
+  <div class="card">
+    <h1>Login</h1>
+    ${error ? `<div class="alert alert-danger">${error}</div>` : ``}
+    <form method="POST" action="/login" class="form">
+      <label>Email</label>
+      <input name="email" type="email" required />
+      <label>Password</label>
+      <input name="password" type="password" required />
+      <button class="btn" type="submit">Login</button>
+    </form>
+    <p class="muted">Demo: admin@demo.local / Admin123! — worker@demo.local / Worker123!</p>
+  </div>
+  `;
+%>
+
+<%- include('layout', { title: 'Login', user: null, body }) %>

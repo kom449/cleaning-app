@@ -1,0 +1,42 @@
+<%
+  let stationOptions = '';
+  (stations || []).forEach(s => {
+    stationOptions += `<option value="${s.id}">${s.name} (ejer: ${s.ownerEmail})</option>`;
+  });
+
+  const body = `
+  <div class="grid">
+    <div class="card">
+      <h1>Ny rengøringsregistrering</h1>
+
+      ${error ? `<div class="alert alert-danger">${error}</div>` : ``}
+      ${success ? `<div class="alert alert-success">${success}</div>` : ``}
+
+      <form method="POST" action="/cleanings" class="form">
+        <label>Station</label>
+        <select name="stationId" required>
+          ${stationOptions}
+        </select>
+
+        <label>Tidspunkt (valgfri)</label>
+        <input type="datetime-local" name="timestamp" />
+
+        <button class="btn" type="submit">Opret + send engangslink</button>
+      </form>
+
+      <div style="margin-top:12px;">
+        <a class="btn btn-ghost" href="/history">Se historik</a>
+        ${user && user.role === 'ADMIN' ? `<a class="btn btn-ghost" href="/admin">Admin</a>` : ``}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Upload billeder</h2>
+      <p class="muted">Efter oprettelse kan du uploade billeder via historik (for at holde flow simpelt).</p>
+      ${createdRecord ? `<p><strong>Oprettet record ID:</strong> ${createdRecord.id}</p>` : ``}
+    </div>
+  </div>
+  `;
+%>
+
+<%- include('layout', { title: 'Ny rengøring', user, body }) %>

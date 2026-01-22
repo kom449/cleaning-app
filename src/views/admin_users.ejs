@@ -1,0 +1,54 @@
+<%
+  function esc(s) {
+    return String(s ?? '')
+      .replaceAll('&','&amp;')
+      .replaceAll('<','&lt;')
+      .replaceAll('>','&gt;')
+      .replaceAll('"','&quot;')
+      .replaceAll("'","&#39;");
+  }
+
+  let usersHtml = '';
+  (users || []).forEach(u => {
+    usersHtml += `
+      <div class="row">
+        <div>
+          <strong>${esc(u.email)}</strong> <span class="muted">(${esc(u.role)})</span>
+        </div>
+        <form method="POST" action="/admin/users/${u.id}/delete">
+          <button class="btn btn-small btn-danger" type="submit">Slet</button>
+        </form>
+      </div>
+    `;
+  });
+
+  const body = `
+    <div class="card">
+      <h1>Users</h1>
+      ${error ? `<div class="alert alert-danger">${esc(error)}</div>` : ``}
+
+      <form method="POST" action="/admin/users" class="form">
+        <label>Email</label>
+        <input name="email" type="email" required />
+        <label>Password</label>
+        <input name="password" type="text" required />
+        <label>Role</label>
+        <select name="role">
+          <option value="WORKER">WORKER</option>
+          <option value="ADMIN">ADMIN</option>
+        </select>
+        <button class="btn" type="submit">Opret user</button>
+      </form>
+
+      <hr/>
+
+      ${usersHtml}
+
+      <div style="margin-top:12px;">
+        <a class="btn btn-ghost" href="/admin">Tilbage</a>
+      </div>
+    </div>
+  `;
+%>
+
+<%- include('layout', { title: 'Admin - Users', user, body }) %>

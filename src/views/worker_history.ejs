@@ -1,0 +1,63 @@
+<%
+  function esc(s) {
+    return String(s ?? '')
+      .replaceAll('&','&amp;')
+      .replaceAll('<','&lt;')
+      .replaceAll('>','&gt;')
+      .replaceAll('"','&quot;')
+      .replaceAll("'","&#39;");
+  }
+
+  let recordsHtml = '';
+
+  (records || []).forEach(r => {
+    let imagesHtml = '';
+    (r.images || []).forEach(img => {
+      imagesHtml += `
+        <a href="${esc(img.filePath)}" target="_blank">
+          <img src="${esc(img.filePath)}" alt="img"/>
+        </a>
+      `;
+    });
+
+    const tokenStr = r.token ? esc(r.token.token) : '—';
+    const expStr = r.token ? new Date(r.token.expiresAt).toLocaleString() : '—';
+    const usedStr = (r.token && r.token.usedAt) ? new Date(r.token.usedAt).toLocaleString() : 'no';
+    const timeStr = new Date(r.timestamp).toLocaleString();
+
+    recordsHtml += `
+      <div class="record">
+        <div>
+          <strong>#${r.id}</strong> — ${esc(r.type)} — ${esc(r.station?.name)} — <span class="muted">${esc(timeStr)}</span>
+        </div>
+
+        <div class="muted" style="margin:6px 0;">
+          Token: ${tokenStr} (expires: ${esc(expStr)}) used: ${esc(usedStr)}
+        </div>
+
+        <div class="images">${imagesHtml}</div>
+
+        <form method="POST" action="/records/${r.id}/images" enctype="multipart/form-data" style="margin-top:8px;">
+          <input type="file" name="images" multiple accept="image/*" />
+          <button class="btn btn-small" type="submit">Upload billeder</button>
+        </form>
+      </div>
+    `;
+  });
+
+  const body = `
+    <div class="card">
+      <h1>Historik</h1>
+      <div style="margin-bottom:12px;">
+        <a class="btn btn-ghost" href="/cleanings/new">Ny registrering</a>
+        ${user && user.role === 'ADMIN' ? `<a class="btn btn-ghost" href="/admin">Admin</a>` : ``}
+      </div>
+
+      ${(records || []).length === 0 ? `<p>Ingen registreringer endnu.</p>` : ``}
+
+      ${recordsHtml}
+    </div>
+  `;
+%>
+
+<%- include('layout', { title: 'Historik', user, body }) %>

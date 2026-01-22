@@ -1,0 +1,22 @@
+<%
+  const body = `
+    <div class="card">
+      <h1>Admin</h1>
+      <p class="muted">Minimal admin panel (02-mode).</p>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-num">${usersCount}</div><div class="muted">Users</div></div>
+        <div class="stat"><div class="stat-num">${stationsCount}</div><div class="muted">Stations</div></div>
+        <div class="stat"><div class="stat-num">${recordsCount}</div><div class="muted">Records</div></div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <a class="btn btn-ghost" href="/admin/users">Users</a>
+        <a class="btn btn-ghost" href="/admin/stations">Stations</a>
+        <a class="btn btn-ghost" href="/cleanings/new">Worker flow</a>
+      </div>
+    </div>
+  `;
+%>
+
+<%- include('layout', { title: 'Admin', user, body }) %>

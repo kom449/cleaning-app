@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  WORKER
+}
+
+enum RecordType {
+  CLEANING
+  REFILL
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  email        String        @unique
+  passwordHash String
+  role         Role          @default(WORKER)
+  createdAt    DateTime      @default(now())
+  stations     UserStation[]
+  records      Record[]
+}
+
+model Company {
+  id        Int       @id @default(autoincrement())
+  name      String
+  createdAt DateTime  @default(now())
+  stations  Station[]
+}
+
+model Station {
+  id         Int           @id @default(autoincrement())
+  name       String
+  ownerEmail String
+  companyId  Int
+  company    Company       @relation(fields: [companyId], references: [id])
+  createdAt  DateTime      @default(now())
+  users      UserStation[]
+  records    Record[]
+}
+
+model UserStation {
+  userId    Int
+  stationId Int
+  user      User    @relation(fields: [userId], references: [id])
+  station   Station @relation(fields: [stationId], references: [id])
+
+  @@id([userId, stationId])
+}
+
+model Product {
+  id        Int      @id @default(autoincrement())
+  name      String
+  unit      String // e.g. L, Kg, ml
+  createdAt DateTime @default(now())
+  records   Record[]
+}
+
+model Record {
+  id        Int        @id @default(autoincrement())
+  type      RecordType
+  timestamp DateTime   @default(now())
+
+  // for refill
+  productId Int?
+  product   Product? @relation(fields: [productId], references: [id])
+  amount    Float?
+
+  // relations
+  stationId Int
+  station   Station @relation(fields: [stationId], references: [id])
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  images Image[]
+  token  AccessToken?
+
+  createdAt DateTime @default(now())
+
+  @@index([stationId])
+  @@index([userId])
+  @@index([productId])
+}
+
+model Image {
+  id        Int      @id @default(autoincrement())
+  recordId  Int
+  record    Record   @relation(fields: [recordId], references: [id])
+  filePath  String
+  createdAt DateTime @default(now())
+}
+
+model AccessToken {
+  id        Int       @id @default(autoincrement())
+  token     String    @unique
+  recordId  Int       @unique
+  record    Record    @relation(fields: [recordId], references: [id])
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([expiresAt])
+}
